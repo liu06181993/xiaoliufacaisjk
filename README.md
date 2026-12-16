@@ -24,7 +24,7 @@
 ### 1. 下载安装
 
 - **Android APK（v9.14.261215，versionCode 51，约 268 KB，Android 7.0+）**：
-  <https://aka.doubaocdn.com/s/UJmmQhfGdv>
+  [GitHub Releases 下载页](https://github.com/liu06181993/xiaoliufacaisjk/releases/tag/v9.14.261215)（文件：`xiaoliufacaisjk-v9.14.261215.apk`）
 - SHA-256：`cb0e64bbd97fa2f591e92699f2cebb73c31e4484b743ac74cff09f161da23a1e`
 
 > 当前发布的 APK 使用 debug 签名，便于个人安装体验；正式分发请使用自己的 keystore 重新签名 `assembleRelease`。

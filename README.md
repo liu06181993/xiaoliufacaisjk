@@ -5,7 +5,7 @@
 覆盖概念题材、股票行情与估值、研报与复盘资料、每日机会推荐、银行股息分析。App 把数据保存在手机本地（IndexedDB），通过固定版本清单按需同步；不依赖账号体系，也不是行情交易软件。
 
 [![Platform](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)](#快速开始)
-[![Version](https://img.shields.io/badge/version-v9.14.261215-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v9.15.261216-blue)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## 主要功能
@@ -23,9 +23,9 @@
 
 ### 1. 下载安装
 
-- **Android APK（v9.14.261215，versionCode 51，约 268 KB，Android 7.0+）**：
-  [GitHub Releases 下载页](https://github.com/liu06181993/xiaoliufacaisjk/releases/tag/v9.14.261215)（文件：`xiaoliufacaisjk-v9.14.261215.apk`）
-- SHA-256：`cb0e64bbd97fa2f591e92699f2cebb73c31e4484b743ac74cff09f161da23a1e`
+- **Android APK（v9.15.261216，versionCode 52，约 268 KB，Android 7.0+）**：
+  [GitHub Releases 下载页](https://github.com/liu06181993/xiaoliufacaisjk/releases/tag/v9.15.261216)（文件：`xiaoliufacaisjk-v9.15.261216.apk`）
+- SHA-256：`c133dc25c4185e8e4284499e714e90a29a4d88e2436ec01f81ae13648f939179`
 
 > 当前发布的 APK 使用 debug 签名，便于个人安装体验；正式分发请使用自己的 keystore 重新签名 `assembleRelease`。
 
@@ -33,7 +33,7 @@
 
 ### 2. 同步数据
 
-1. 底部进入 **设置 → 数据同步 → 后台同步**。
+1. 底部进入 **设置 → 数据同步 → 立即同步**；也可以直接点设置页「数据同步」右侧的「立即同步」。
 2. 同步入口已固定为版本清单：`https://cdn.jsdelivr.net/gh/liu06181993/stockdb-manifest@main/manifest.json`，无需手工更换链接。
 3. 等待同步完成即可使用；提示「已是最新」说明当前已是该数据版本。
 
@@ -91,7 +91,7 @@ python3 tools/publish_package.py finalize sync/mobile/urls_<日期>_<版本>.jso
 python3 tools/publish_package.py postcheck --kernel <kernel_url> --min-reports 800
 python3 tools/publish_manifest.py --publish sync/mobile/publish_<hash>.json \
   --kernel <kernel_url> --offline <offline_url> --docs <docs_url> \
-  --version-name 9.14.261215 --purge
+  --version-name 9.15.261216 --purge
 ```
 
 详细流程、字段和硬性门槛见：

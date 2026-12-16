@@ -1,0 +1,61 @@
+name: Bootstrap repository
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bootstrap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Stop if already imported
+        id: guard
+        run: |
+          if [ -f README.md ] && grep -q "发财数据助手" README.md; then
+            echo "already imported"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "done=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and unpack source
+        if: steps.guard.outputs.done == 'false'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/repo-source.zip "https://aka.doubaocdn.com/s/8xOb2O2iVD"
+          mkdir -p /tmp/repo-src
+          unzip -q /tmp/repo-source.zip -d /tmp/repo-src
+          cp -a /tmp/repo-src/. .
+          ls -la | head -20
+
+      - name: Commit imported files
+        if: steps.guard.outputs.done == 'false'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -f .github/workflows/bootstrap.yml
+          git add -A
+          git commit -m "feat: import 发财数据助手 v9.14.261215"
+          git push origin HEAD:main
+
+      - name: Create release with APK
+        if: steps.guard.outputs.done == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/xiaoliufacaisjk-v9.14.261215.apk "https://aka.doubaocdn.com/s/UJmmQhfGdv"
+          echo "cb0e64bbd97fa2f591e92699f2cebb73c31e4484b743ac74cff09f161da23a1e  /tmp/xiaoliufacaisjk-v9.14.261215.apk" | sha256sum -c -
+          gh release create v9.14.261215 /tmp/xiaoliufacaisjk-v9.14.261215.apk \
+            --title "发财数据助手 v9.14.261215" \
+            --notes "首个公开版本：Android APK（debug 签名，可直接安装体验）。首次打开后到 设置 → 数据同步 → 后台同步 获取最新数据；纯数据更新通过版本清单下发，无需重装 APK。详见仓库 README。"

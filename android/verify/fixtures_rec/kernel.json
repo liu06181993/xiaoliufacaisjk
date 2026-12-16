@@ -1,0 +1,21 @@
+{
+ "format": "v7",
+ "kind": "kernel",
+ "meta": {
+  "schema": 7,
+  "generated_at": "2026-12-11 17:45:10",
+  "hash": "fixturerec0001",
+  "counts": {
+   "stocks": 0,
+   "concepts": 0,
+   "links": 0,
+   "rec_runs": 2,
+   "rec_items": 70,
+   "rec_evidence": 6,
+   "rec_tracking": 2,
+   "rec_run_date": "2026-12-11",
+   "rec_status": "ok",
+   "rec_empty": false
+  }
+ }
+}

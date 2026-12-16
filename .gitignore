@@ -1,0 +1,38 @@
+# 构建产物与缓存（可随时重新生成）
+android/app/build/
+android/build/
+android/.gradle/
+.gradle/
+build/
+*.iml
+local.properties
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 临时文件
+*.tmp
+*.log
+
+# 数据产物与二进制（可由 tools/ 重新生成，不入库）
+db/*.db
+db/*.db-*
+sync/
+excel/
+dist/
+backup/
+ingest/ths/
+android/verify/shots/
+android/verify/real_core*.json
+*.apk
+*.xlsx
+
+# 由 gradlew / gradlew.bat 从 .b64 自动还原
+android/gradle/wrapper/gradle-wrapper.jar

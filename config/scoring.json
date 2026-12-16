@@ -1,0 +1,397 @@
+{
+ "_readme": [
+  "机会推荐评分配置。代码只读本文件，绝不写入或修改（run_daily.py 不含任何写权重逻辑）。",
+  "本文件是「默认方案」，状态为待用户确认；用户确认前，任何一次运行都会在 rec_runs.weights_json 里留下本文件的完整快照与 config_hash。",
+  "维度权重（dimensions.*.weight）之和必须等于 1.0，代码启动时会校验，不等则直接报错退出，不做自动归一。",
+  "子指标权重（sub / sub_concept）同理，各组之和必须等于 1.0。",
+  "评分不是上涨概率；权重只决定排序，不代表收益预期。",
+  "维度内按「可用子指标权重」归一（维度权重本身不变）；维度之间不做归一，缺失维度按 0 计入总分。",
+  "证据型子指标（研报/政策/快讯/公告/事件/龙虎榜计数）为 0 时记「缺失」而不是 0 分：未检索到证据 ≠ 利空。",
+  "v9.7：估值与基本面接入 financials（ROE/毛利率/同比/现金流质量/资产负债率）与股息率。新增子指标时把原有子指标权重按同一比例缩小，因此**缺新数据的条目维度分与旧版完全一致**（维度内按可用子指标权重归一，分子分母同比例缩放），不会因为补数据而改写历史可比性。",
+  "财务分档是相对 A 股整体的经验区间，**未做行业中性化**：高杠杆行业（地产/建筑）与高毛利行业（白酒/医药）的资产负债率、毛利率不可直接横向比较。",
+  "v2（2026-12-13）：口径变更，**与 v1-draft 不可直接比较**。变更内容：① industry_trend.sub 由 4 项扩为 7 项（新增 growth 0.12 / gross_margin 0.09 / cash_quality 0.09，原 4 项按同比例缩至合计 0.70）；② valuation_risk.sub 由 4 项扩为 7 项（新增 dividend_yield 0.10 / roe 0.12 / debt_ratio 0.08，原 4 项缩至合计 0.70）；③ valuation_risk.sub_concept 由 3 项扩为 4 项（新增 constituent_roe 0.10，原 3 项缩至合计 0.90）。新增子指标时原有子指标按同比例缩小、维度内按可用子指标权重归一，因此**缺新数据的条目维度分与 v1-draft 完全一致**；但一旦某条目的财务子指标有数据，其维度分就会与 v1-draft 不同，跨版本比较总分前必须先看 rec_runs.config_hash 是否相同。④ score_roe 增加归母净利润守卫：同期归母净利润 ≤ 0 一律记 0 分（负净资产会让 ROE 变成很大的正数，属符号假象）。⑤ 行业板块的公告证据只认实质性公告（research.ann_is_material），例行公告不再充当支持证据；行业侧 announcement_hits 为 0 时记缺失而非 0 分。⑥ 本版本起，run_daily.py 会比对上一批次的 config_hash：hash 变了而 scoring_version 没变则直接报错退出，不允许静默改变评分口径。",
+  "v3（2026-12-13）：用户确认四项参数口径，总分与等级会变，**与 v2 不可直接比较**（必须看 rec_runs.scoring_version）。① 反向证据进总分：每条 A/B 级 counter −3.0 分、单条推荐封顶 −12.0；置信度每条 −0.04、封顶 −0.16，且置信度下限抬到 0.20；C/D 级 counter（传闻、无 url、仅标题）只记「低可信反方证据」不计分，避免噪声砸分。② 多源门槛：approved 需 ≥2 个不同来源且至少 1 条 A/B 级；板块另需 ≥1 条行业层面直接证据（政策/行业研报/行业公告），仅成分股证据不得 approved。③ 过期数据线性衰减：超窗口 0–1 倍窗口按 1−超期/窗口 衰减、下限 0.5；超 1 倍记缺失并计入 missing_dim；窗口沿用 data_windows。④ 跌破 MA60 降级为风险提示：仅当跌幅 >5% 或连续 3 日收于 MA60 下方才判 logic_broken 候选，单日/≤5% 只记风险提示；历史行不回改。注意：本版**未改任何维度权重、子指标权重与 bands**。",
+  "v4（2026-12-13）：用户确认权重决策，**数值与 v3 完全相同**（industry_trend 0.26 / policy_catalyst 0.16 / company_linkage 0.22 / price_volume 0.14 / capital_attention 0.08 / valuation_risk 0.14，合计 1.00），本版只把 weights_status 由「待用户确认」改为「已确认：A 为唯一正式基准」。B/C 两套候选配置留在 config/experiments/ 且 experiment=true，不参与正式打分；24–36 个月多阶段回测结论见 audit_v97/回测v2_报告.md。因文件字节变化导致 config_hash 变化，按口径守卫规则递增 scoring_version；总分与等级本身不受影响。"
+ ],
+ "scoring_version": "v4",
+ "weights_status": "已确认（2026-12-13）：A 六维权重为唯一正式基准；B/C 仅作实验配置（config/experiments/*），不生效",
+ "disclaimer": "评分不是上涨概率，不构成投资建议；概念关联不等于公司实际受益；开源项目热度不等于上市公司盈利；单一研报观点不等于市场共识。",
+ "dimensions": {
+  "industry_trend": {
+   "label": "产业趋势与基本面",
+   "weight": 0.26,
+   "sub": {
+    "report_coverage": {
+     "weight": 0.245,
+     "desc": "近 30 天命中该标的的研报篇数（0 篇=缺失，1-2=40，3-5=70，≥6=100）"
+    },
+    "board_trend": {
+     "weight": 0.21,
+     "desc": "所属板块指数近 20 日涨幅与是否处于合格上涨区间（趋势向上且未过热=高分）"
+    },
+    "news_hits": {
+     "weight": 0.14,
+     "desc": "近 7 天产业快讯标题命中数（0=缺失，1-2=50，3-5=75，≥6=100）"
+    },
+    "earnings_revision": {
+     "weight": 0.105,
+     "desc": "库内研报预测（report_forecasts）覆盖与方向；无预测数据记为缺失，不补齐"
+    },
+    "growth": {
+     "weight": 0.12,
+     "desc": "营收与归母净利同比（%，同口径）：取两者可得项的均值；两者都缺记缺失"
+    },
+    "gross_margin": {
+     "weight": 0.09,
+     "desc": "销售毛利率（%，合并报表最新一期）；未做行业中性化"
+    },
+    "cash_quality": {
+     "weight": 0.09,
+     "desc": "经营活动现金流净额 / 归母净利润：≥1 说明利润有现金支撑；净利润≤0 时比值无意义记缺失"
+    }
+   },
+   "sub_concept": {
+    "report_coverage": {
+     "weight": 0.4,
+     "desc": "近 30 天命中该概念的研报篇数"
+    },
+    "board_trend": {
+     "weight": 0.35,
+     "desc": "板块指数近 20 日涨幅与上涨区间状态"
+    },
+    "news_hits": {
+     "weight": 0.25,
+     "desc": "近 7 天产业快讯标题命中数"
+    }
+   }
+  },
+  "policy_catalyst": {
+   "label": "政策及事件催化",
+   "weight": 0.16,
+   "sub": {
+    "policy_hits": {
+     "weight": 0.45,
+     "desc": "近 90 天国务院政策标题命中数（0=缺失，1-2=60，≥3=100）"
+    },
+    "event_hits": {
+     "weight": 0.3,
+     "desc": "近 30 天库内 events 命中数与 impact 方向（利好加分，利空扣分）"
+    },
+    "announcement_hits": {
+     "weight": 0.25,
+     "desc": "当日/近 3 天巨潮公告标题命中数"
+    }
+   },
+   "sub_concept": {
+    "policy_hits": {
+     "weight": 0.5,
+     "desc": "近 90 天国务院政策标题命中数"
+    },
+    "event_hits": {
+     "weight": 0.3,
+     "desc": "近 30 天库内 events 命中数与 impact 方向"
+    },
+    "announcement_hits": {
+     "weight": 0.2,
+     "desc": "近 3 天巨潮公告标题命中数"
+    }
+   }
+  },
+  "company_linkage": {
+   "label": "公司业务关联与受益程度",
+   "weight": 0.22,
+   "sub": {
+    "revenue_match": {
+     "weight": 0.35,
+     "desc": "东财 F10 主营构成/经营范围是否逐字命中概念关键词（命中=100，部分=60，无=0）"
+    },
+    "core_concept_links": {
+     "weight": 0.3,
+     "desc": "库内 stock_concepts 中 strength=核心 的关联数（0=0，1=60，≥2=100）"
+    },
+    "report_primary": {
+     "weight": 0.2,
+     "desc": "近 90 天以该股为主覆盖（role=primary）的研报篇数"
+    },
+    "business_scope_match": {
+     "weight": 0.15,
+     "desc": "公司经营范围文本命中概念关键词"
+    }
+   },
+   "sub_concept": {
+    "constituent_quality": {
+     "weight": 0.4,
+     "desc": "成分股中 strength=核心 的占比"
+    },
+    "constituent_coverage": {
+     "weight": 0.35,
+     "desc": "成分股中近 90 天有研报覆盖的占比"
+    },
+    "constituent_valuation": {
+     "weight": 0.25,
+     "desc": "成分股 PE(TTM) 中位数在库内截面分位（低分位=高分）"
+    }
+   }
+  },
+  "price_volume": {
+   "label": "近期行情与量价",
+   "weight": 0.14,
+   "sub": {
+    "ret_20d": {
+     "weight": 0.3,
+     "desc": "近 20 交易日涨幅，倒 U 评分：0~+15% 最优，过热（>+35%）与下跌均扣分"
+    },
+    "drawdown_from_high": {
+     "weight": 0.25,
+     "desc": "距 60 日最高收盘的回撤（回撤小=高分）"
+    },
+    "volatility": {
+     "weight": 0.2,
+     "desc": "近 20 日日收益标准差（波动适中=高分，过高扣分）"
+    },
+    "turnover_stability": {
+     "weight": 0.25,
+     "desc": "近 20 日换手/成交额稳定性（有 quotes_daily 时用当日换手分位，否则记缺失）"
+    }
+   },
+   "sub_concept": {
+    "ret_20d": {
+     "weight": 0.35,
+     "desc": "板块指数近 20 交易日涨幅，倒 U 评分"
+    },
+    "drawdown_from_high": {
+     "weight": 0.3,
+     "desc": "板块指数距 60 日最高收盘的回撤"
+    },
+    "volatility": {
+     "weight": 0.35,
+     "desc": "板块指数近 20 日波动率"
+    }
+   }
+  },
+  "capital_attention": {
+   "label": "资金参与与关注度",
+   "weight": 0.08,
+   "note": "权重刻意最低：资金与热度只作辅助，不作为主要推荐理由。",
+   "sub": {
+    "lhb_hits": {
+     "weight": 0.35,
+     "desc": "近 5 个交易日龙虎榜上榜次数"
+    },
+    "amount_rank": {
+     "weight": 0.35,
+     "desc": "当日成交额在库内截面分位"
+    },
+    "report_density": {
+     "weight": 0.3,
+     "desc": "近 30 天研报覆盖密度（篇数/交易日）"
+    }
+   },
+   "sub_concept": {
+    "constituent_lhb": {
+     "weight": 0.4,
+     "desc": "成分股近 5 日龙虎榜上榜家数占比"
+    },
+    "constituent_amount": {
+     "weight": 0.6,
+     "desc": "成分股当日成交额中位数分位"
+    }
+   }
+  },
+  "valuation_risk": {
+   "label": "估值、风险与预期差",
+   "weight": 0.14,
+   "sub": {
+    "pe_percentile": {
+     "weight": 0.28,
+     "desc": "PE(TTM) 在库内截面分位（分位越低得分越高；负 PE 记 0 并标风险）"
+    },
+    "pb_percentile": {
+     "weight": 0.14,
+     "desc": "PB 在库内截面分位"
+    },
+    "st_flag": {
+     "weight": 0.14,
+     "desc": "名称含 ST/*ST 记 0 分并触发风险标记"
+    },
+    "overheat": {
+     "weight": 0.14,
+     "desc": "近 20 日涨幅过高或上涨区间已结束时扣分"
+    },
+    "dividend_yield": {
+     "weight": 0.1,
+     "desc": "股息率(TTM，%)：取不到记缺失，不估算；0 按低分处理但不算缺失"
+    },
+    "roe": {
+     "weight": 0.12,
+     "desc": "ROE（%，合并报表，取公告日≤数据截止日的最新一期）：<0 记 0 分（亏损是事实不是缺失）；未做行业中性化"
+    },
+    "debt_ratio": {
+     "weight": 0.08,
+     "desc": "资产负债率（%）：越低越安全，>70% 明显偏紧；未做行业中性化"
+    }
+   },
+   "sub_concept": {
+    "constituent_pe": {
+     "weight": 0.405,
+     "desc": "成分股 PE(TTM) 中位数分位"
+    },
+    "constituent_loss": {
+     "weight": 0.27,
+     "desc": "成分股中负 PE 占比（占比高扣分）"
+    },
+    "overheat": {
+     "weight": 0.225,
+     "desc": "板块近 20 日涨幅过高或上涨区间已结束"
+    },
+    "constituent_roe": {
+     "weight": 0.1,
+     "desc": "成分股 ROE 中位数（%，取有 financials 的成分股）；全部缺失记缺失"
+    }
+   }
+  }
+ },
+ "applicability": {
+  "stock": [
+   "industry_trend",
+   "policy_catalyst",
+   "company_linkage",
+   "price_volume",
+   "capital_attention",
+   "valuation_risk"
+  ],
+  "concept": [
+   "industry_trend",
+   "policy_catalyst",
+   "company_linkage",
+   "price_volume",
+   "capital_attention",
+   "valuation_risk"
+  ],
+  "sector": [
+   "industry_trend",
+   "policy_catalyst",
+   "company_linkage",
+   "price_volume",
+   "capital_attention",
+   "valuation_risk"
+  ]
+ },
+ "gates": {
+  "min_coverage": 0.7,
+  "min_support_evidence": 2,
+  "min_fact_evidence": 1,
+  "require_counter_evidence": true,
+  "require_counter_evidence_note": "缺反向证据不进推荐是错的：只决定能否自动 approved。缺 counter 时条目仍进推荐桶，但 review_status=pending（待人工补反方证据）。",
+  "forbid_rumor_only": true,
+  "exclude_st": true,
+  "min_constituents": 5,
+  "max_ret_20d_for_recommend": 0.35,
+  "comment": "任一 gate 不过，条目不得成为 approved 推荐；只能进观察名单或风险名单，并在 reason 里写明卡在哪一条。"
+ },
+ "bands": {
+  "recommend_min_score": 70.0,
+  "watch_min_score": 55.0,
+  "comment": "总分 ≥70 且通过全部 gate → 推荐；55~70 或 gate 未过 → 观察名单；<55 或命中风险规则 → 风险名单/不推荐。"
+ },
+ "risk_rules": {
+  "overheat_ret_20d": 0.35,
+  "pe_percentile_high": 0.9,
+  "negative_pe": true,
+  "rally_ended": true,
+  "logic_weakened_news": true,
+  "comment": "命中任一条即进风险名单，并必须写明触发条目与证据。rally_ended 只在上涨区间「近期结束」（≤rally_ended_recent_days 个交易日）时才算利好兑现，远期结束的历史区间不算风险。",
+  "rally_ended_recent_days": 20
+ },
+ "confidence": {
+  "base": "coverage",
+  "penalty_missing_dim": 0.1,
+  "penalty_no_counter": 0.15,
+  "penalty_rumor_only": 0.25,
+  "penalty_stale_data": 0.1,
+  "penalty_low_credibility": 0.1,
+  "min": 0.05,
+  "max": 0.95,
+  "comment": "置信度 = coverage − 各项罚分，截断到 [min,max]；数据缺失只降置信度，不得主观补齐分数。"
+ },
+ "readiness": {
+  "quotes_same_day": true,
+  "quotes_min_rows": 3000,
+  "index_same_day": true,
+  "index_min_codes": 5,
+  "reports_max_staleness_days": 3,
+  "notes_max_staleness_days": 5,
+  "events_max_staleness_days": 7,
+  "comment": "上游未更新就停：quotes_daily / index_daily 必须有目标日数据；研报/资料/事件允许在容忍天数内，否则判未就绪并以非零码退出，绝不用旧数据冒充当日结论。"
+ },
+ "data_windows": {
+  "report_days": 30,
+  "policy_days": 90,
+  "news_days": 7,
+  "event_days": 30,
+  "announcement_days": 3,
+  "bar_days": 60,
+  "lhb_days": 5,
+  "forecast_days": 180
+ },
+ "limits": {
+  "max_concepts": 8,
+  "max_sectors": 4,
+  "max_stocks": 12,
+  "max_watch": 15,
+  "max_risk": 12,
+  "max_company_profile_fetch": 40,
+  "comment": "不为凑数量强行推荐：超限时按总分截断，并在数据质量报告里写明被截断条数。"
+ },
+ "params_status": "四项参数口径已确认（2026-12-13）；权重亦已确认（2026-12-13，A 为唯一正式基准，B/C 仅实验）——见 config/config_registry.json。",
+ "counter_penalty": {
+  "enabled": true,
+  "score_per_counter": 3.0,
+  "score_cap": 12.0,
+  "confidence_per_counter": 0.04,
+  "confidence_cap": 0.16,
+  "confidence_floor": 0.2,
+  "count_credibility": [
+   "A",
+   "B"
+  ],
+  "apply_to_kinds": [
+   "stock",
+   "concept",
+   "sector"
+  ],
+  "comment": "只有 A/B 级 counter 计入扣分；C/D 级（含传闻、无 url、仅标题）只记「低可信反方证据」不进扣分。板块与概念同规则。置信度下限 0.20 为最终下限（覆盖 confidence.min）。"
+ },
+ "multi_source_gate": {
+  "enabled": true,
+  "min_sources": 2,
+  "require_credibility": [
+   "A",
+   "B"
+  ],
+  "sector_direct_evidence": {
+   "enabled": true,
+   "min": 1,
+   "kinds": [
+    "政策",
+    "研报",
+    "公告"
+   ],
+   "scope": "industry"
+  },
+  "comment": "approved 需 ≥2 个不同来源且至少 1 条 A/B 级；来源去重键：url → publisher+publish_date+locator/title（写库后与 source_id 一一对应）。板块另需 ≥1 条行业层面直接证据，与 min_support_evidence 并存。"
+ },
+ "stale_decay": {
+  "enabled": true,
+  "mode": "linear",
+  "floor": 0.5,
+  "missing_after_windows": 1.0,
+  "comment": "未超窗口=1.0；超窗口 0–1 倍窗口：1−(超期天数/窗口天数)，下限 0.5；超 1 倍窗口记缺失（0 分并计入 missing_dim）。窗口一律取 data_windows，不另设。"
+ },
+ "logic_broken": {
+  "enabled": true,
+  "drop_below_ma60_pct": 0.05,
+  "consecutive_days": 3,
+  "comment": "仅当「收盘低于 MA60 且跌幅>5%」或「连续 3 个交易日收于 MA60 下方」才标 logic_broken=候选；单日跌破或幅度 ≤5% 只记风险提示，不改逻辑状态。历史行不回改。"
+ }
+}

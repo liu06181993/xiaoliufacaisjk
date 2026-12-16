@@ -1,0 +1,56 @@
+{
+ "format": "v7",
+ "kind": "docs",
+ "notes": [],
+ "reports": [],
+ "rec": {
+  "meta": {
+   "schema": 1,
+   "latest_run_id": 12,
+   "run_date": "2026-12-11",
+   "version": 1,
+   "scoring_version": "v1-draft",
+   "config_hash": "ab12cd34ef56",
+   "weights": {
+    "industry_trend": 0.26,
+    "policy_catalyst": 0.16,
+    "company_linkage": 0.22,
+    "price_volume": 0.14,
+    "capital_attention": 0.08,
+    "valuation_risk": 0.14
+   },
+   "weights_status": "待用户确认",
+   "data_cutoff": "2026-12-11 15:00",
+   "status": "empty",
+   "empty": true,
+   "empty_reason": "今日全市场无符合评分标准的标的，已跳过推荐。",
+   "counts": {
+    "concept": 0,
+    "sector": 0,
+    "stock": 0,
+    "watch": 0,
+    "risk": 0,
+    "evidence": 0,
+    "tracking": 0
+   },
+   "runs": [
+    {
+     "id": 12,
+     "run_date": "2026-12-11",
+     "version": 1,
+     "status": "empty",
+     "scoring_version": "v1-draft",
+     "items": 0,
+     "created_at": "2026-12-11 17:45:10"
+    }
+   ],
+   "disclaimer": "评分不是上涨概率，不构成投资建议；概念关联不等于公司实际受益。"
+  },
+  "market_env": null,
+  "trends": [],
+  "items": [],
+  "evidence": [],
+  "tracking": [],
+  "data_quality": null
+ }
+}

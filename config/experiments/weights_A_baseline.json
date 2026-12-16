@@ -1,0 +1,13 @@
+{
+  "A_base": {
+    "industry_trend": 0.26,
+    "policy_catalyst": 0.16,
+    "company_linkage": 0.22,
+    "price_volume": 0.14,
+    "capital_attention": 0.08,
+    "valuation_risk": 0.14
+  },
+  "status": "A 为唯一正式基准（2026-12-13 用户确认）",
+  "weights_status": "已确认（2026-12-13）",
+  "note": "六维权重原样导出，与 config/scoring.json v4 一致；B/C 仅为实验（experiment=true），不参与正式打分。登记见 config/config_registry.json。"
+}

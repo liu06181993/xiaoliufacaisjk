@@ -1,0 +1,61 @@
+{
+  "_readme": [
+    "评分配置版本登记表（文档第十节要求的可追溯台账）。只登记，不改分。",
+    "每次 scoring.json 发生变化（含权重、bands、gates、参数、仅状态文字）都必须在这里留一行：版本、config_hash、生效/失效时间、原因、确认人、关联回测、回滚版本。",
+    "config_hash 为 config/scoring.json 原始字节的 sha256 前 12 位，由 tools/opportunity/config.py 计算，批次写入 rec_runs.config_hash。",
+    "跨版本或跨 hash 的分数不可直接比较；解释『这次为什么和上次不一样』必须先看 rec_runs.scoring_version / config_hash。"
+  ],
+  "current": "v4",
+  "entries": [
+    {
+      "scoring_version": "v2",
+      "config_hash": "6cc3198bc803",
+      "effective_from": "2026-12-13",
+      "effective_to": "2026-12-13",
+      "reason": "四项口径前基线：估值/基本面接入 financials、行业公告只认实质性公告",
+      "confirmed_by": "用户（系统提醒内确认）",
+      "backtest": null,
+      "rollback_to": "v1-draft",
+      "status": "retired"
+    },
+    {
+      "scoring_version": "v3",
+      "config_hash": "1718253dcb9b",
+      "effective_from": "2026-12-13",
+      "effective_to": "2026-12-13",
+      "reason": "四项参数口径确认：反向证据计分、多源门槛、过期线性衰减、MA60 逻辑失效判定",
+      "confirmed_by": "用户",
+      "backtest": "audit_rec/B_计算逻辑审计.md（边界测试 18/18）",
+      "rollback_to": "v2",
+      "status": "retired"
+    },
+    {
+      "scoring_version": "v4",
+      "config_hash": "cc3c57c7bb41",
+      "effective_from": "2026-12-13",
+      "effective_to": null,
+      "reason": "权重决策落地：A 六维权重（0.26/0.16/0.22/0.14/0.08/0.14）为唯一正式基准；B/C 保持 experiment 不生效；仅改 weights_status，权重数值未变",
+      "confirmed_by": "用户（2026-12-13 五项决策）",
+      "backtest": "audit_v97/回测v2_报告.md（24–36 个月三阶段，价格量能子策略，仅作参考未据以改权重）",
+      "rollback_to": "v3",
+      "status": "active"
+    }
+  ],
+  "experiments": {
+    "A": {
+      "file": "config/experiments/weights_A_baseline.json",
+      "status": "official_baseline",
+      "note": "与 config/scoring.json 六维权重一致"
+    },
+    "B": {
+      "file": "config/experiments/scoring_B.json",
+      "status": "experiment",
+      "note": "基本面与估值风险侧重；experiment=true，不参与正式打分"
+    },
+    "C": {
+      "file": "config/experiments/scoring_C.json",
+      "status": "experiment",
+      "note": "行业趋势与催化侧重；experiment=true，不参与正式打分"
+    }
+  }
+}

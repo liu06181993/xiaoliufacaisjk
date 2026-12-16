@@ -1,0 +1,85 @@
+{
+ "schema_version": 23,
+ "app_min_schema": 15,
+ "notes": "唯一 schema 版本定义：Python 迁移器与 Android 资产共用此文件（生成 android/app/src/main/assets/schema_manifest.json，字节一致校验）。新增版本只追加，不改旧版本。",
+ "versions": [
+  {
+   "version": 14,
+   "title": "基线全量结构（新装从 0 起建）",
+   "from_zero": true,
+   "steps": [
+    "000_base_schema14.sql"
+   ]
+  },
+  {
+   "version": 15,
+   "title": "阶段三：rec 扩展 / 新表 / 原始层 / 关系 / 回填 / 触发器 / 版本落账",
+   "steps": [
+    "phase3b/sql/01_rec_extend.sql",
+    "phase3b/sql/02_new_tables.sql",
+    "phase3b/sql/03_raw_layer.sql",
+    "phase3b/sql/06_relations.sql",
+    "phase3b/sql/04_backfill.sql",
+    "phase3b/sql/05_triggers.sql",
+    "phase3b/sql/07_meta.sql"
+   ],
+   "rollback": "phase3b/sql/99_rollback.sql"
+  },
+  {
+   "version": 16,
+   "title": "行情字段级质量状态（quotes_daily 五列 + quote_quality + quote_quality_watch）",
+   "steps": [
+    "016_quote_quality.sql"
+   ]
+  },
+  {
+   "version": 17,
+   "title": "原始资料层字段补齐（raw_items 13 列 + 去重唯一索引 + 原文不可覆盖触发器）",
+   "steps": [
+    "017_raw_layer.sql"
+   ]
+  },
+  {
+   "version": 18,
+   "title": "DQ 台账 + 股息率事件/自算（dq_findings / dividend_events / dividend_ttm）",
+   "steps": [
+    "018_dq_dividend.sql"
+   ]
+  },
+  {
+   "version": 19,
+   "title": "DQ 台账默认状态改为「待评估」（Built per user decision 2026-12-13）",
+   "steps": [
+    "019_dq_status.sql"
+   ]
+  },
+  {
+   "version": 20,
+   "title": "股息率覆盖三态（dividend_ttm.data_status/n_events）",
+   "steps": [
+    "020_dividend_ttm_status.sql"
+   ]
+  },
+  {
+   "version": 21,
+   "title": "原文正文表（raw_item_bodies，1,290 条补抓正文落库）",
+   "steps": [
+    "021_raw_bodies.sql"
+   ]
+  },
+  {
+   "version": 22,
+   "title": "银行股息分析（bank_monthly 月度序列 / bank_profile 简介）",
+   "steps": [
+    "022_bank_div.sql"
+   ]
+  },
+  {
+   "version": 23,
+   "title": "股息率计算记录实际使用的行情日期（dividend_ttm.price_date）",
+   "steps": [
+    "023_dividend_price_date.sql"
+   ]
+  }
+ ]
+}

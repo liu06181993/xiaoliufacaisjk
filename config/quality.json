@@ -1,0 +1,7 @@
+{
+  "_readme": "行情字段级质量的策略参数（不是评分权重，不进 scoring.json，避免改分口径）。单源可展示但显著标注；关键字段未做独立双源核验时，按 lower_confidence 扣置信度，是否直接拒绝进正式推荐由 require_verified_for_recommended 控制。",
+  "single_source_confidence_pen": 0.02,
+  "require_verified_for_recommended": false,
+  "key_fields": ["close", "volume"],
+  "tolerance": {"open": 0.001, "high": 0.001, "low": 0.001, "close": 0.001, "volume": 0.005, "amount": 0.005}
+}

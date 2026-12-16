@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>发财数据助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="excerpts.css">
+</head>
+<body>
+<div class="app" id="app">
+  <nav class="tabbar" id="tabbar" aria-label="主导航"></nav>
+  <main class="main" id="main">
+    <section class="pane pane-list" id="listPane"></section>
+    <section class="pane pane-detail" id="detailPane" hidden></section>
+  </main>
+</div>
+<div id="sheetHost"></div>
+<div id="toastHost"></div>
+<script src="excerpts-data.js"></script>
+<script src="excerpts-ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

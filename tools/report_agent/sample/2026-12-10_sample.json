@@ -1,0 +1,145 @@
+[
+  {
+    "title": "中际旭创(300308.SZ)首次覆盖：800G 光模块龙头，AI 算力扩容驱动业绩释放",
+    "org": "示例证券研究所",
+    "date": "2026-12-10",
+    "published_at": "2026-12-10T08:30:00+08:00",
+    "collected_at": "2026-12-10T09:05:00+08:00",
+    "report_type": "first_coverage",
+    "analysts": ["示例分析师甲"],
+    "rating": "买入",
+    "target_price": 135.0,
+    "summary": "首次覆盖中际旭创，给予买入评级。公司为全球 800G 光模块核心供应商，受益北美云厂商 AI 资本开支扩张，1.6T 产品送样进展顺利，预计 2026-2027 年营收与归母净利润持续高增。本文件为格式示例，数据为占位，不构成投资建议。",
+    "key_points": [
+      "800G 光模块出货量随 AI 集群建设持续放量，1.6T 已进入客户送样阶段",
+      "硅光自研能力提升，垂直一体化布局对冲上游器件波动",
+      "海外云厂商资本开支指引上修，行业需求能见度延伸至 2027 年"
+    ],
+    "risks": [
+      "海外云厂商资本开支不及预期",
+      "行业价格竞争导致毛利率下行",
+      "地缘政策影响海外客户订单"
+    ],
+    "currency": "CNY",
+    "access_level": "public_metadata",
+    "parse_status": "parsed",
+    "source_type": "broker_site",
+    "content_hash": "sha256:000000000000000000000000000000000000000000000000samplehashfirst01",
+    "status": "active",
+    "url": "https://example.com/reports/300308-first-coverage",
+    "source": {
+      "kind": "研报",
+      "title": "中际旭创(300308.SZ)首次覆盖：800G 光模块龙头，AI 算力扩容驱动业绩释放",
+      "publisher": "示例证券研究所",
+      "url": "https://example.com/reports/300308-first-coverage",
+      "publish_date": "2026-12-10",
+      "locator": "占位 URL，非真实链接"
+    },
+    "stocks": [
+      {"code": "300308.SZ", "role": "primary", "evidence": "标题与盈利预测表均指向中际旭创，主覆盖标的"},
+      {"code": "300502.SZ", "role": "material", "evidence": "正文第2节同业对比中提及新易盛 800G 出货情况"},
+      {"code": "300394.SZ", "role": "material", "evidence": "正文第2节同业对比中提及天孚通信光器件配套"},
+      {"code": "300620.SZ", "role": "incidental", "evidence": "产业链梳理段落顺带提及光库科技" }
+    ],
+    "concepts": [
+      {"cid": 15, "role": "primary"},
+      {"cid": 17, "role": "material"}
+    ],
+    "forecasts": [
+      {"code": "300308.SZ", "fiscal_year": "2026E", "revenue": 286.5, "net_profit": 82.3, "eps": 11.15, "pe": 32.4, "currency": "CNY", "unit": "亿元", "source_locator": "第3页 盈利预测表"},
+      {"code": "300308.SZ", "fiscal_year": "2027E", "revenue": 342.8, "net_profit": 105.6, "eps": 14.32, "pe": 25.4, "currency": "CNY", "unit": "亿元", "source_locator": "第3页 盈利预测表"}
+    ],
+    "revisions": []
+  },
+  {
+    "title": "新易盛(300502.SZ)2026Q3 业绩点评：营收利润超预期，上调评级至买入",
+    "org": "示例证券研究所",
+    "date": "2026-12-10",
+    "published_at": "2026-12-10T10:15:00+08:00",
+    "collected_at": "2026-12-10T10:40:00+08:00",
+    "report_type": "earnings",
+    "analysts": ["示例分析师乙"],
+    "rating": "买入",
+    "rating_from": "增持",
+    "target_price": 128.0,
+    "target_price_from": 105.0,
+    "summary": "新易盛 2026Q3 营收与归母净利润均超市场一致预期，800G 放量 + 毛利率改善驱动盈利上修，评级由增持上调至买入，目标价由 105.0 元上调至 128.0 元。本文件为格式示例，数据为占位，不构成投资建议。",
+    "key_points": [
+      "Q3 单季毛利率环比提升，高端产品占比上升",
+      "800G 订单能见度覆盖至 2027 年上半年",
+      "盈利预测随业绩上修，2026E 归母净利润上调"
+    ],
+    "risks": [
+      "客户集中度过高，订单波动直接影响业绩",
+      "汇率波动影响海外结算收入"
+    ],
+    "currency": "CNY",
+    "access_level": "public_metadata",
+    "parse_status": "parsed",
+    "source_type": "broker_site",
+    "status": "active",
+    "url": "https://example.com/reports/300502-earnings-q3",
+    "source": {
+      "kind": "研报",
+      "title": "新易盛(300502.SZ)2026Q3 业绩点评：营收利润超预期，上调评级至买入",
+      "publisher": "示例证券研究所",
+      "url": "https://example.com/reports/300502-earnings-q3",
+      "publish_date": "2026-12-10",
+      "locator": "占位 URL，非真实链接"
+    },
+    "stocks": [
+      {"code": "300502.SZ", "role": "primary", "evidence": "业绩点评主标的，评级与目标价均针对新易盛"}
+    ],
+    "concepts": [
+      {"cid": 15, "role": "primary"}
+    ],
+    "forecasts": [
+      {"code": "300502.SZ", "fiscal_year": "2026E", "revenue": 168.2, "net_profit": 51.4, "eps": 6.87, "pe": 28.1, "currency": "CNY", "unit": "亿元", "source_locator": "第2页 盈利预测表"}
+    ],
+    "revisions": [
+      {"code": "300502.SZ", "org": "示例证券研究所", "analyst": "示例分析师乙", "fiscal_year": "", "metric": "rating", "old_value": "增持", "new_value": "买入", "changed_at": "2026-12-10T10:15:00+08:00", "note": "业绩超预期，评级上调"},
+      {"code": "300502.SZ", "org": "示例证券研究所", "analyst": "示例分析师乙", "fiscal_year": "", "metric": "target_price", "old_value": "105.0", "new_value": "128.0", "changed_at": "2026-12-10T10:15:00+08:00", "note": "目标价随盈利上修"},
+      {"code": "300502.SZ", "org": "示例证券研究所", "analyst": "示例分析师乙", "fiscal_year": "2026E", "metric": "net_profit", "old_value": "46.8", "new_value": "51.4", "changed_at": "2026-12-10T10:15:00+08:00", "note": "2026E 归母净利润预测上调"}
+    ]
+  },
+  {
+    "title": "CPO 行业深度：AI 集群推动光互联架构变革，产业链卡位梳理",
+    "org": "示例证券研究所",
+    "date": "2026-12-10",
+    "published_at": "2026-12-10T14:00:00+08:00",
+    "collected_at": "2026-12-10T14:30:00+08:00",
+    "report_type": "industry",
+    "analysts": ["示例分析师丙"],
+    "summary": "梳理共封装光学（CPO）在 AI 集群中的技术位置与产业链环节，对比可插拔方案的成本与功耗拐点，给出国内相关环节的卡位方向。本篇为行业深度，不做个股主覆盖。本文件为格式示例，数据为占位，不构成投资建议。",
+    "key_points": [
+      "CPO 把光引擎与交换芯片共封装，显著降低大集群功耗与布线复杂度",
+      "1.6T 时代可插拔与 CPO 将长期并存，按集群规模分层采用",
+      "国内在光引擎、硅光芯片环节具备配套能力，待客户验证放量"
+    ],
+    "risks": [
+      "技术路线演进不及预期，CPO 渗透节奏慢于预测",
+      "海外龙头专利壁垒较高"
+    ],
+    "currency": "CNY",
+    "access_level": "public_metadata",
+    "parse_status": "parsed",
+    "source_type": "aggregator",
+    "status": "active",
+    "url": "https://example.com/reports/cpo-industry-deep",
+    "source": {
+      "kind": "研报",
+      "title": "CPO 行业深度：AI 集群推动光互联架构变革，产业链卡位梳理",
+      "publisher": "示例证券研究所",
+      "url": "https://example.com/reports/cpo-industry-deep",
+      "publish_date": "2026-12-10",
+      "locator": "占位 URL，非真实链接"
+    },
+    "stocks": [],
+    "concepts": [
+      {"name": "共封装光学(CPO)", "role": "primary"},
+      {"name": "硅光芯片", "role": "primary"}
+    ],
+    "forecasts": [],
+    "revisions": []
+  }
+]

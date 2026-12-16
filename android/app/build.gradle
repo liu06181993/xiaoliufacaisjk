@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.doubao.stockdb'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.doubao.stockdb"
+        minSdk 24
+        targetSdk 34
+        versionCode 51
+        versionName "9.14.261215"
+    }
+
+    /* release 签名脚手架：项目根目录存在 keystore.properties（storeFile/storePassword/keyAlias/keyPassword）
+       则用正式签名；否则回退 signingConfigs.debug，并打印明确警告。不生成任何 keystore 文件。 */
+    def keystoreProps = new File(rootDir, 'keystore.properties')
+
+    signingConfigs {
+        release {
+            if (keystoreProps.exists()) {
+                def props = new Properties()
+                keystoreProps.withInputStream { props.load(it) }
+                storeFile = new File(rootDir, props['storeFile'] as String)
+                storePassword = props['storePassword']
+                keyAlias = props['keyAlias']
+                keyPassword = props['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (keystoreProps.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+                println '警告：release 仍使用 debug 签名（未找到 ' + keystoreProps.path + '）'
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+
+    /* 产物按版本号命名：发财数据助手_v2.1.261208.apk */
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "发财数据助手_v${variant.versionName}.apk"
+        }
+    }
+}

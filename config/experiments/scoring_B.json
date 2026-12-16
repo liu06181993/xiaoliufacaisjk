@@ -1,0 +1,22 @@
+{
+  "experiment": true,
+  "scoring_version": "v3-exp",
+  "based_on": "v3 (config_hash 1718253dcb9b)",
+  "name": "B",
+  "weights_status": "实验配置（未生效）",
+  "weights": {
+    "industry_trend": 0.16,
+    "policy_catalyst": 0.14,
+    "company_linkage": 0.16,
+    "price_volume": 0.1,
+    "capital_attention": 0.06,
+    "valuation_risk": 0.38
+  },
+  "weights_sum": 1.0,
+  "why": "更重视经营质量、估值约束与风险过滤；检验推荐稳定性是否改善。",
+  "backtest_weights": {
+    "trend": 0.25,
+    "fund": 0.75
+  },
+  "backtest_note": "全维回测缺历史快照（估值分位/行业趋势/政策催化），只能用价格趋势与财务质量两维近似；实验结论不能直接替换正式权重。"
+}

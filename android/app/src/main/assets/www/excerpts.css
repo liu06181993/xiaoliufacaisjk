@@ -1,0 +1,183 @@
+/* ============================================================
+ * excerpts.css — 「资料原文摘录」展示层样式
+ * 类名一律 exc- 前缀；仅使用 app.css 已定义的 CSS 变量，
+ * 深色模式由变量自动适配，不硬编码颜色。
+ * ============================================================ */
+
+.exc-section { margin: 0 var(--gutter) 18px; }
+
+/* 说明 banner */
+.exc-banner {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 12px; padding: 12px 14px;
+  border-radius: var(--r-card);
+  background: var(--accent-soft);
+}
+.exc-banner-ico { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--accent); }
+.exc-banner-body { min-width: 0; }
+.exc-banner-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.exc-banner-desc { margin: 2px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--text-2); }
+
+/* 分组标题 */
+.exc-group-head {
+  padding: 0 4px 7px;
+  font-size: 13px; font-weight: 600; color: var(--text-2);
+  letter-spacing: .01em;
+}
+
+/* 摘录列表 */
+.exc-list {
+  background: var(--card);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.exc-row { border-bottom: 1px solid var(--sep); }
+.exc-row:last-child { border-bottom: none; }
+.exc-row-main { padding: 12px 14px; cursor: pointer; }
+.exc-row-main:active { background: var(--card-press); }
+
+.exc-meta {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 10px; margin-bottom: 5px;
+}
+.exc-kind {
+  display: inline-flex; align-items: center;
+  height: 20px; padding: 0 7px; border-radius: 6px;
+  font-size: 11.5px; font-weight: 600;
+  background: var(--accent-soft); color: var(--accent);
+}
+.exc-pos { font-size: 11.5px; color: var(--text-3); font-family: var(--font-num); }
+.exc-note { font-size: 12px; color: var(--text-2); }
+/* 冲突覆盖标记：中性灰描边小字，不用强调色，只提示「有新口径」 */
+.exc-cover {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+  border-radius: 6px; border: 1px solid var(--sep);
+  background: transparent; color: var(--text-2);
+  font-size: 11.5px; line-height: 1;
+}
+.exc-cover:active { background: var(--card-press); }
+
+.exc-text {
+  font-size: 14.5px; line-height: 1.7; color: var(--text);
+  white-space: pre-wrap; word-break: break-word;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* 资料提及 chips：换行排列，限高后纵向滚动，不隐藏任何提及项 */
+.exc-chips {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px; margin-top: 8px;
+  max-height: 84px; overflow-y: auto;
+}
+.exc-chips-label { font-size: 11.5px; color: var(--text-3); }
+.exc-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 26px; padding: 0 10px; border: none;
+  border-radius: var(--r-pill);
+  background: var(--fill-2); color: var(--text-2);
+  font-size: 12.5px; font-family: var(--font);
+}
+.exc-chip:active { opacity: .7; }
+.exc-chip-code { font-family: var(--font-num); font-size: 11.5px; color: var(--text-3); }
+
+.exc-full {
+  margin-top: 8px; padding: 0; border: none; background: transparent;
+  color: var(--accent); font-size: 12.5px; font-family: var(--font);
+  cursor: pointer;
+}
+
+/* 展开全部 */
+.exc-more {
+  width: 100%; height: 44px; border: none; background: transparent;
+  color: var(--accent); font-size: 13.5px; font-family: var(--font);
+  cursor: pointer;
+}
+
+/* 全文弹层 */
+.exc-sheet { display: flex; flex-direction: column; gap: 12px; }
+.exc-sheet-text {
+  font-size: 15px; line-height: 1.75; color: var(--text);
+  white-space: pre-wrap; word-break: break-word;
+}
+.exc-sheet-note {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 12px 14px; border: none;
+  border-radius: var(--r-ctl); background: var(--fill-2);
+  text-align: left; cursor: pointer;
+  font-family: var(--font);
+}
+.exc-sheet-note:active { background: var(--card-press); }
+.exc-grow { flex: 1; min-width: 0; }
+.exc-sheet-note-title { font-size: 14px; color: var(--text); }
+.exc-sheet-chev { flex: none; width: 16px; height: 16px; color: var(--text-3); }
+.exc-sheet-chev svg { width: 16px; height: 16px; }
+
+/* ------------------------------------------------------------ 实体页聚焦窗口
+   实体页（股票/概念）只显示「关于这个实体的那一段」，命中词高亮、两端可截断 */
+.exc-cut { color: var(--text-3); letter-spacing: .04em; }
+.exc-cutnote {
+  margin-top: 6px; font-size: 11.5px; line-height: 1.5; color: var(--text-3);
+}
+/* 命中高亮：浅色用暖黄、深色用暗金，文字色始终继承正文色，保证 4.5:1 以上 */
+mark.exc-hl, .exc-hl {
+  background: rgba(255, 204, 0, .42);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+:root[data-theme="dark"] mark.exc-hl,
+:root[data-theme="dark"] .exc-hl { background: rgba(255, 196, 0, .30); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) mark.exc-hl,
+  :root:not([data-theme="light"]) .exc-hl { background: rgba(255, 196, 0, .30); }
+}
+
+/* 实体页的摘录正文不裁到 3 行：聚焦窗口本身就是「那一段话」，最多 200 字全部给出来 */
+[data-exc="entity-section"] .exc-text {
+  display: block; overflow: visible;
+  -webkit-line-clamp: none; -webkit-box-orient: initial;
+}
+
+/* 整段弹层：高亮说明 + 出处小标题 */
+.exc-sheet-hint {
+  padding: 7px 11px; border-radius: var(--r-ctl);
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 12.5px; line-height: 1.5;
+}
+.exc-sheet-sub {
+  margin: 6px 0 -4px; font-size: 11.5px; font-weight: 600;
+  letter-spacing: .04em; color: var(--text-3);
+}
+
+/* ------------------------------------------------------------ 提及 chip 收敛
+   实体页：当前实体排第一并描边，其余收进「另提及 N 只」，点开展开 */
+.exc-chips-rest { display: contents; }
+.exc-chip-current {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  font-weight: 600;
+}
+.exc-chip-current .exc-chip-code { color: var(--accent); opacity: .75; }
+.exc-chip-more {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 26px; padding: 0 10px; border: none; border-radius: var(--r-pill);
+  background: var(--fill); color: var(--text-2);
+  font-size: 12.5px; font-family: var(--font); cursor: pointer;
+}
+.exc-chip-more:active { opacity: .7; }
+.exc-chip-more.on { color: var(--accent); background: var(--accent-soft); }
+.exc-chip-chev { display: inline-flex; width: 11px; height: 11px; transition: transform .18s ease; }
+.exc-chip-chev svg { width: 11px; height: 11px; }
+.exc-chip-more.on .exc-chip-chev { transform: rotate(90deg); }
+.exc-chips-note { font-size: 11.5px; color: var(--text-3); }
+
+/* 可读性修正（对比度实测：辅助色 --text-3 在浅色只有 1.96:1，摘录块内提到 --text-2） */
+.exc-pos, .exc-chip-code, .exc-cutnote, .exc-sheet-sub { color: var(--text-2); }
+.exc-sheet-chev { color: var(--text-2); }
+.exc-chips { scrollbar-width: thin; scrollbar-color: var(--fill) transparent; }
+.exc-chips::-webkit-scrollbar { height: 4px; }
+.exc-chips::-webkit-scrollbar-thumb { background: var(--fill); border-radius: 2px; }

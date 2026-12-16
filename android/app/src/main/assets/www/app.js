@@ -5,7 +5,7 @@
    ===================================================================== */
 
 /* 应用版本号：与 app/build.gradle 的 versionName 保持一致；原生桥可读取真实值 */
-const APP_VERSION = '9.14.261215';
+const APP_VERSION = '9.15.261216';
 /* v5.1 起数据包拆成 kernel（启动必需）+ docs（资料正文，空闲再解），本地按 gzip 字节存 */
 /* v9.11 起默认「同步链接」是固定的版本清单入口：每次同步先读清单，再按清单里的 kernel_url 下载数据。
    纯数据日更只更新清单（GitHub 仓库 liu06181993/stockdb-manifest，jsDelivr 加速），不再重新打 APK。 */
@@ -3466,8 +3466,12 @@ VIEWS.settings = () => {
       h('span', { class: 't1' }, '数据同步'),
       h('span', { class: 't2' }, syncSub)),
     h('button', { class: 'btn small primary', disabled: Sync.running,
-      onClick: (e) => { e.stopPropagation(); openSync(); } },
-      Sync.running ? `${Math.round(Sync.progress * 100)}%` : '同步'));
+      onClick: (e) => {
+        e.stopPropagation();
+        const u = (State.settings.syncUrl || DEFAULT_SYNC).trim();
+        startSync(u || DEFAULT_SYNC);
+      } },
+      Sync.running ? `${Math.round(Sync.progress * 100)}%` : '立即同步'));
   const scroll = h('div', { class: 'scroll' }, h('div', { class: 'content' },
     group('外观', [
       h('div', { class: 'row' }, h('span', { class: 'grow' },
@@ -5972,7 +5976,23 @@ function closeAllSheets() {
     返回 { snap, kernelUrl, manifest }。 */
 async function resolveSyncEntry(onProgress) {
   const isManifestEntry = Sync.url === SYNC_MANIFEST_URL || SYNC_MANIFEST_MIRRORS.includes(Sync.url);
-  const text = await httpText(Sync.url, { timeoutMs: isManifestEntry ? 8000 : 20000, tries: 2, onProgress });
+  let text = null;
+  let lastErr = null;
+  const entryUrls = isManifestEntry
+    ? [Sync.url, ...SYNC_MANIFEST_MIRRORS].filter((u, i, a) => u && a.indexOf(u) === i)
+    : [Sync.url];
+  for (let i = 0; i < entryUrls.length; i++) {
+    const u = entryUrls[i];
+    try {
+      if (i > 0) {
+        Sync.phase = `正在尝试备用清单通道 ${i}/${entryUrls.length - 1}…`;
+        syncBarUpdate();
+      }
+      text = await httpText(u, { timeoutMs: isManifestEntry ? 6000 : 20000, tries: 1, onProgress });
+      if (text != null) break;
+    } catch (e) { lastErr = e; }
+  }
+  if (text == null) throw lastErr || new Error('同步链接不可达');
   let j;
   try { j = JSON.parse(text); } catch (e) { throw new Error('同步链接返回的内容不是有效 JSON'); }
   if (j && j.kernel_url && !j.meta) {
@@ -6020,10 +6040,25 @@ function startSync(url) {
   Sync.result = null;
   Sync.kernelOk = false;
   Sync.docsOk = false;
-  syncBarUpdate();
-  closeAllSheets();
-  render();
-  runSync().catch(() => { /* runSync 内部已处理 */ });
+  try {
+    syncBarUpdate();
+    closeAllSheets();
+    renderSafe();
+    toast('已开始同步，正在连接服务器…');
+    runSync().catch((e) => {
+      Sync.error = (e && e.message) || String(e);
+      Sync.running = false;
+      syncBarUpdate();
+      renderSafe();
+      toast(`同步失败：${Sync.error}`, true);
+    });
+  } catch (e) {
+    Sync.error = (e && e.message) || String(e);
+    Sync.running = false;
+    syncBarUpdate();
+    renderSafe();
+    toast(`同步启动失败：${Sync.error}`, true);
+  }
 }
 
 async function runSync(opts = {}) {
@@ -6391,9 +6426,9 @@ function openSync() {
           State.settings.syncUrl = v || DEFAULT_SYNC;
           Store.set('settings', State.settings);
           startSync(v);
-        } }, Sync.running ? '同步中…' : '后台同步')),
+        } }, Sync.running ? '同步中…' : '立即同步')),
     h('div', { class: 'hint', style: { padding: '0 4px 12px' } },
-      '点「后台同步」后可关闭本窗口继续用 App，同步结束会弹窗告知结果。整包（含研报、资料正文与分片清单）校验通过后才切换生效版本，校验失败不会改动现有数据；App 内的编辑会保留并自动重放。'),
+      '点「立即同步」后可关闭本窗口继续用 App，同步结束会弹窗告知结果。整包（含研报、资料正文与分片清单）校验通过后才切换生效版本，校验失败不会改动现有数据；App 内的编辑会保留并自动重放。'),
     h('div', { class: 'hint', style: { padding: '0 4px 12px' } },
       '上方链接是固定的「版本清单」入口：每次同步先读清单，自动拿到当天最新的数据包，平时不用改它；只有你自己粘贴了别的地址才会按自定义地址同步。'),
     h('div', { class: 'hint', style: { padding: '0 4px 12px' } },
@@ -7413,11 +7448,15 @@ async function boot() {
   /* 换版后内置同步地址会变：只要用户没手工改过地址，就一律跟当前包的内置地址走。
      v9.9：以前靠 LEGACY_SYNC 白名单，漏加一条就会「装了新包、同步到旧内核」，改为默认跟随 +
      syncUrlCustom 标记（用户在同步弹窗里填了非内置地址才会置位）。 */
+  if (State.settings.syncUrl && LEGACY_SYNC.includes(State.settings.syncUrl)) {
+    State.settings.syncUrl = DEFAULT_SYNC;
+    State.settings.syncUrlCustom = false;
+  }
   if (State.settings.syncUrlCustom !== true && State.settings.syncUrl
-      && State.settings.syncUrl !== DEFAULT_SYNC && !LEGACY_SYNC.includes(State.settings.syncUrl)) {
+      && State.settings.syncUrl !== DEFAULT_SYNC && !SYNC_MANIFEST_MIRRORS.includes(State.settings.syncUrl)) {
     State.settings.syncUrl = DEFAULT_SYNC;
   }
-  if (!State.settings.syncUrl || LEGACY_SYNC.includes(State.settings.syncUrl)) State.settings.syncUrl = DEFAULT_SYNC;
+  if (!State.settings.syncUrl) State.settings.syncUrl = DEFAULT_SYNC;
   State.recent = (await Store.get('recent')) || [];
   State.recentCids = (await Store.get('recentCids')) || [];
   Changes.ops = (await Store.get('changes')) || [];

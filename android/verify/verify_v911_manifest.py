@@ -116,9 +116,9 @@ def main():
     ok('源码含固定清单地址', 'SYNC_MANIFEST_URL' in src and 'stockdb-manifest' in src, '')
     ok('源码含兜底 kernel', OLD_KERNEL in src and 'FALLBACK_KERNEL_URL' in src, '')
     ok('vc47 的 kernel 短链已并入 LEGACY_SYNC 迁移', ("'%s'," % OLD_KERNEL) in src.split('const LEGACY_SYNC')[1][:400], '')
-    ok('versionCode 51 / versionName 9.14.261215',
-       'versionCode 51' in (ROOT.parent / 'app' / 'build.gradle').read_text('utf-8') and
-       "versionName \"9.14.261215\"" in (ROOT.parent / 'app' / 'build.gradle').read_text('utf-8'), '')
+    ok('versionCode 52 / versionName 9.15.261216',
+       'versionCode 52' in (ROOT.parent / 'app' / 'build.gradle').read_text('utf-8') and
+       "versionName \"9.15.261216\"" in (ROOT.parent / 'app' / 'build.gradle').read_text('utf-8'), '')
 
     httpd = serve()
     from playwright.sync_api import sync_playwright
@@ -141,7 +141,7 @@ def main():
         ok('DEFAULT_SYNC 即固定清单地址', consts['def'] == consts['m'] == MANIFEST_URL, consts['def'])
         ok('清单有 6 个镜像（含 2 个国内可达代理）', len(consts['mirrors']) == 6, len(consts['mirrors']))
         ok('干净安装默认同步地址＝清单', consts['url'] == MANIFEST_URL, consts['url'])
-        ok('APP_VERSION = 9.14.261215', consts['ver'] == '9.14.261215', consts['ver'])
+        ok('APP_VERSION = 9.15.261216', consts['ver'] == '9.15.261216', consts['ver'])
 
         # 3) vc47 旧安装迁移
         page.evaluate(WRITE_SETTINGS, {'syncUrl': OLD_KERNEL, 'syncUrlCustom': None})

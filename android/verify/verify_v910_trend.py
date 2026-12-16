@@ -19,7 +19,7 @@ FIX = ROOT / 'fixtures_rec'
 OUT = ROOT / 'shots_v910'
 PORT = int(os.environ.get('PW_PORT', '8751'))
 CHROME = os.environ.get('PW_EXECUTABLE', '/usr/local/bin/chromium')
-VERSION = '9.14.261215'
+VERSION = '9.15.261216'
 
 results = []
 

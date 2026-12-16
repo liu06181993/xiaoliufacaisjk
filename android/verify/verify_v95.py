@@ -19,7 +19,7 @@ OUT = ROOT / 'shots_v95'
 REPORT = ROOT / 'report_v95.json'
 PORT = int(os.environ.get('PW_PORT', '8699'))
 CHROME = os.environ.get('PW_EXECUTABLE', '/usr/local/bin/chromium')
-VERSION = '9.14.261215'
+VERSION = '9.15.261216'
 
 results = []
 

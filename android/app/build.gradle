@@ -10,8 +10,8 @@ android {
         applicationId "com.doubao.stockdb"
         minSdk 24
         targetSdk 34
-        versionCode 51
-        versionName "9.14.261215"
+        versionCode 52
+        versionName "9.15.261216"
     }
 
     /* release 签名脚手架：项目根目录存在 keystore.properties（storeFile/storePassword/keyAlias/keyPassword）

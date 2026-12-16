@@ -4,7 +4,7 @@
 
 场景：
   1) 源码：VIEWS.rec 里不再有批次切换 chips，也不再有「该批次明细未随本次同步下发」空态；
-     APP_VERSION = 9.14.261215，build.gradle versionCode 51 / versionName 9.14.261215；
+     APP_VERSION = 9.15.261216，build.gradle versionCode 52 / versionName 9.15.261216；
   2) 夹具含 2 个批次（id 12 最新、11 历史）时，机会页不出现任何 .chips，文本里没有历史批次标签；
   3) 即使 State.filters.rec 残留了历史批次 id（旧状态），页面仍只显示最新批次，不出现「明细未下发」；
   4) 银行股息入口卡仍是第一块；结论卡、副标题、底部批次信息折叠块都还在；
@@ -28,7 +28,7 @@ FIX = ROOT / 'fixtures_rec'
 OUT = ROOT / 'shots_v913'
 PORT = int(os.environ.get('PW_PORT', '8758'))
 CHROME = os.environ.get('PW_EXECUTABLE', '/usr/local/bin/chromium')
-VERSION = '9.14.261215'
+VERSION = '9.15.261216'
 
 results = []
 
@@ -79,8 +79,8 @@ def main():
     src = (WWW / 'app.js').read_text('utf-8')
     gradle = (ROOT.parent / 'app' / 'build.gradle').read_text('utf-8')
     ok('版本号 = %s' % VERSION, "APP_VERSION = '%s'" % VERSION in src, '')
-    ok('build.gradle versionCode 51 / versionName 9.14.261215',
-       'versionCode 51' in gradle and 'versionName "9.14.261215"' in gradle, '')
+    ok('build.gradle versionCode 52 / versionName 9.15.261216',
+       'versionCode 52' in gradle and 'versionName "9.15.261216"' in gradle, '')
 
     # 机会页渲染函数体（VIEWS.rec = () => { ... } 到函数结束「return wrap;\n};」）
     i = src.index('VIEWS.rec = () => {')

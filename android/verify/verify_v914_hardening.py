@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v9.14 加固回归（对应源码复核报告 14 项的前端核心 7 项）：
 
-  1) 版本/工程：APP_VERSION=9.14.261215、versionCode 51、index.html 视口不再禁止缩放；
+  1) 版本/工程：APP_VERSION=9.15.261216、versionCode 52、index.html 视口不再禁止缩放；
   2) 版本化存储：同步成功后数据落在 bundle:<rid>:kernel / docs、指针 bundle:active，
      分片落在 shard8:<rid>:<sid>，不再写 k7/d7，active 指针与版本号一致；
   3) 资料正文包 sha256 不符 → 同步失败、active 指针与本地数据保持旧版（复核第 2 项）；
@@ -26,7 +26,7 @@ WWW = ROOT.parent / 'app' / 'src' / 'main' / 'assets' / 'www'
 OUT = ROOT / 'shots_v914'
 PORT = int(os.environ.get('PW_PORT', '8764'))
 CHROME = os.environ.get('PW_EXECUTABLE', '/usr/local/bin/chromium')
-VERSION = '9.14.261215'
+VERSION = '9.15.261216'
 
 results = []
 
@@ -145,8 +145,8 @@ def main():
     gradle = (ROOT.parent / 'app' / 'build.gradle').read_text('utf-8')
     html = (WWW / 'index.html').read_text('utf-8')
     ok('APP_VERSION = %s' % VERSION, "APP_VERSION = '%s'" % VERSION in src, '')
-    ok('build.gradle versionCode 51 / versionName 9.14.261215',
-       'versionCode 51' in gradle and 'versionName "9.14.261215"' in gradle, '')
+    ok('build.gradle versionCode 52 / versionName 9.15.261216',
+       'versionCode 52' in gradle and 'versionName "9.15.261216"' in gradle, '')
     ok('index.html 视口去掉 maximum-scale / user-scalable',
        'maximum-scale' not in html and 'user-scalable' not in html and 'viewport-fit=cover' in html, '')
     ok('Store 写入等事务提交 + setMany 同事务写多键',
